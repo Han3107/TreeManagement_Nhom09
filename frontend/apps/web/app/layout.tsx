@@ -1,0 +1,115 @@
+import type { Metadata } from "next";
+import { NuqsAdapter } from "nuqs/adapters/next/app"
+import { META_THEME_COLORS, siteConfig } from "@/lib/config"
+import { fontVariables } from "@/lib/fonts"
+import { ThemeProvider } from "@/components/theme-provider"
+import { cn } from "@workspace/ui/lib/utils";
+import { LayoutProvider } from "@/hooks/use-layout"
+import { ActiveThemeProvider } from "@/components/active-theme"
+import { Analytics } from "@/components/analytics"
+import { TailwindIndicator } from "@/components/tailwind-indicator"
+import { TooltipProvider } from "@workspace/ui/components/tooltip"
+import { Toaster } from "@workspace/ui/components/sonner"
+import { AuthProvider } from "@/hooks/use-auth"
+import "@workspace/ui/globals.css";
+export const metadata: Metadata = {
+  title: {
+    default: siteConfig.name,
+    template: `%s - ${siteConfig.name}`,
+  },
+  // metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL!),
+  description: siteConfig.description,
+  keywords: ["Cây xanh", "Đà Nẵng", "Quản lý đô thị", "Hệ thống cây xanh"],
+  authors: [
+    {
+      name: "Nhóm 9",
+      url: "",
+    },
+  ],
+  creator: "Nhóm 9",
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    url: process.env.NEXT_PUBLIC_APP_URL!,
+    title: siteConfig.name,
+    description: siteConfig.description,
+    siteName: siteConfig.name,
+    images: [
+      {
+        url: `${process.env.NEXT_PUBLIC_APP_URL}/opengraph-image.png`,
+        width: 1200,
+        height: 630,
+        alt: siteConfig.name,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.name,
+    description: siteConfig.description,
+    images: [`${process.env.NEXT_PUBLIC_APP_URL}/opengraph-image.png`],
+    creator: "@shadcn",
+  },
+  icons: {
+    icon: "/favicon.ico",
+    shortcut: "/favicon-16x16.png",
+    apple: "/apple-touch-icon.png",
+  },
+  manifest: `${siteConfig.url}/site.webmanifest`,
+  alternates: {
+    types: {
+      "application/rss+xml": `${siteConfig.url}/rss.xml`,
+    },
+  },
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="vi" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                if (localStorage.theme === 'dark' || ((!('theme' in localStorage) || localStorage.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                  document.querySelector('meta[name="theme-color"]').setAttribute('content', '${META_THEME_COLORS.dark}')
+                }
+                if (localStorage.layout) {
+                  document.documentElement.classList.add('layout-' + localStorage.layout)
+                }
+              } catch (_) {}
+            `,
+          }}
+        />
+        <meta name="theme-color" content={META_THEME_COLORS.light} />
+      </head>
+      <body
+        className={cn(
+          fontVariables,
+          "group/body overscroll-none antialiased [--footer-height:calc(var(--spacing)*14)] [--header-height:calc(var(--spacing)*14)] xl:[--footer-height:calc(var(--spacing)*24)]"
+        )}
+      >
+        <ThemeProvider>
+          <LayoutProvider>
+            <ActiveThemeProvider>
+              <NuqsAdapter>
+                <AuthProvider>
+                  <TooltipProvider delayDuration={0}>
+                    {children}
+                    <Toaster position="top-center" />
+                  </TooltipProvider>
+                </AuthProvider>
+              </NuqsAdapter>
+              <TailwindIndicator />
+              <Analytics />
+            </ActiveThemeProvider>
+          </LayoutProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  )
+}
